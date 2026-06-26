@@ -3,10 +3,11 @@ import { connectDB } from "@/lib/mongodb";
 import { Event } from "@/models/Event";
 import { getUserFromCookie } from "@/lib/auth";
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     await connectDB();
-    const event = await Event.findById(params.id);
+    const { id } = await params;
+    const event = await Event.findById(id);
     if (!event) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
@@ -16,7 +17,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await getUserFromCookie();
     if (!user || user.role !== "admin") {
@@ -24,9 +25,10 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     }
 
     await connectDB();
+    const { id } = await params;
     const body = await req.json();
 
-    const updatedEvent = await Event.findByIdAndUpdate(params.id, body, { new: true });
+    const updatedEvent = await Event.findByIdAndUpdate(id, body, { new: true });
     if (!updatedEvent) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
@@ -36,7 +38,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await getUserFromCookie();
     if (!user || user.role !== "admin") {
@@ -44,7 +46,8 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     }
 
     await connectDB();
-    const deletedEvent = await Event.findByIdAndDelete(params.id);
+    const { id } = await params;
+    const deletedEvent = await Event.findByIdAndDelete(id);
     if (!deletedEvent) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }

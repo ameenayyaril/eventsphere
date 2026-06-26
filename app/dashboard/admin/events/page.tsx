@@ -18,8 +18,18 @@ export default function AdminEvents() {
     fetch("/api/events")
       .then((res) => res.json())
       .then((data) => {
-        setEvents(data);
+        if (Array.isArray(data)) {
+          setEvents(data);
+        } else {
+          setEvents([]);
+          toast.error(data?.error || "Failed to fetch events");
+        }
         setLoading(false);
+      })
+      .catch((err) => {
+        setEvents([]);
+        setLoading(false);
+        toast.error("Failed to fetch events");
       });
   };
 

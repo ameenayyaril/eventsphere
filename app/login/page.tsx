@@ -41,6 +41,22 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/google", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Google login failed");
+
+      toast.success("Logged in with Google successfully!");
+      router.push("/dashboard/client");
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-20">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-blue-900/5 border border-slate-100 p-8">
@@ -110,11 +126,12 @@ export default function LoginPage() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => toast.info("Google login coming soon!")}
+          disabled={loading}
+          onClick={handleGoogleLogin}
           className="h-12 w-full rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold"
         >
           <FcGoogle className="mr-2 h-5 w-5" />
-          Continue with Google
+          {loading ? "Connecting..." : "Continue with Google"}
         </Button>
 
         <div className="mt-8 text-center">

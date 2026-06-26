@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Ticket, MapPin, Calendar, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function ClientDashboard() {
   const [bookings, setBookings] = useState<any[]>([]);
@@ -14,8 +15,18 @@ export default function ClientDashboard() {
     fetch("/api/bookings")
       .then((res) => res.json())
       .then((data) => {
-        setBookings(data);
+        if (Array.isArray(data)) {
+          setBookings(data);
+        } else {
+          setBookings([]);
+          toast.error(data?.error || "Failed to fetch bookings");
+        }
         setLoading(false);
+      })
+      .catch((err) => {
+        setBookings([]);
+        setLoading(false);
+        toast.error("Failed to fetch bookings");
       });
   }, []);
 
